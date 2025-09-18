@@ -26,7 +26,9 @@ namespace Talabat.Repository.Data.Configurations
 
             builder.OwnsOne(o => o.ShippingAdress, a => a.WithOwner());
 
-
+            builder.HasOne(o => o.DeliveryMethod)
+                .WithMany()
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }
