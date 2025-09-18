@@ -10,5 +10,6 @@ namespace Talabat.core.Entities.Order_Aggregate
     {
         public int ProductId { get; set; }
         public string ProductName { get; set; }
-        public string PictureUrl { get; set; }  
+        public string PictureUrl { get; set; }
+    }
 }
