@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Talabat.core.Entities;
+using Talabat.core.Entities.Order_Aggregate;
 
 namespace Talabat.Repository.Data
 {
@@ -43,6 +44,17 @@ namespace Talabat.Repository.Data
                 if (products?.Count > 0)
                 {
                     await dbContext.Set<Product>().AddRangeAsync(products);
+                    await dbContext.SaveChangesAsync();
+                }
+            }
+            if (!dbContext.DeliveryMethods.Any())
+            {
+                //Seeding Delivery Methods 
+                var dmData = File.ReadAllText("../Talabat.Repository/Data/DataSeed/delivery.json");
+                var deliveryMethods = JsonSerializer.Deserialize<List<DeliveryMethod>>(dmData);
+                if (deliveryMethods?.Count > 0)
+                {
+                    await dbContext.Set<DeliveryMethod>().AddRangeAsync(deliveryMethods);
                     await dbContext.SaveChangesAsync();
                 }
             }

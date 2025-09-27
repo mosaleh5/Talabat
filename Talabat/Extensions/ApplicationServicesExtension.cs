@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Talabat.core.Repository;
+using Talabat.core.Services;
 using Talabat.Errors;
 using Talabat.Helpers;
 using Talabat.Repository;
+using Talabat.Services;
 
 namespace Talabat.Extensions
 {
@@ -16,6 +18,9 @@ namespace Talabat.Extensions
             Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             // builder.Services.AddAutoMapper(M=> M.AddProfile(new MappingProfiles()));
             Services.AddAutoMapper(typeof(MappingProfiles));
+            Services.AddAutoMapper(typeof(MappingIdentityProfiles));
+            Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
             Services.Configure<ApiBehaviorOptions>(options =>
             {
                 options.InvalidModelStateResponseFactory = (actionContext) =>
@@ -35,6 +40,8 @@ namespace Talabat.Extensions
                 };
             });
 
+            Services.AddScoped<IUnitOfWork , UnitOfWork>();    
+            Services.AddScoped<IOrderService, OrderService>();
 
         }
     }

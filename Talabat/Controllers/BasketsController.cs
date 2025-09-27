@@ -9,7 +9,7 @@ using Talabat.Errors;
 namespace Talabat.Controllers
 {
 
-    public class BasketsController : APIBaseController
+    public class BasketsController : ApiBaseController
     {
         //GEt Or ReCreate Bsket 
         public IBasketRepository _basketRepository;

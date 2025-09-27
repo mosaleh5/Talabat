@@ -13,7 +13,7 @@ using Talabat.Extensions;
 namespace Talabat.Controllers
 {
 
-    public class AccountsController : APIBaseController
+    public class AccountsController : ApiBaseController
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly SignInManager<AppUser> _signInManager;

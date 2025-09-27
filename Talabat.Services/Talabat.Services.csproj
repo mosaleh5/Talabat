@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Talabat.core\Talabat.core.csproj" />
+    <ProjectReference Include="..\Talabat.Repository\Talabat.Repository.csproj" />
   </ItemGroup>
 
 </Project>

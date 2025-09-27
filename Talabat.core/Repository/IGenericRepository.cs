@@ -19,5 +19,10 @@ namespace Talabat.core.Repository
         Task<T> GetByIdWithSpecAsync(ISpecification<T> Spec);
 
         Task<int> GetCountWithSpecAsync(ISpecification<T> Spec);
+        Task AddAsync(T item);
+        void Update(T item);
+        void Delete(T item);
+
+
     }
 }

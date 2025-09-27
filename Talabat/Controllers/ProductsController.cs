@@ -13,7 +13,7 @@ using Talabat.Helpers;
 namespace Talabat.Controllers
 {
 
-    public class ProductsController : APIBaseController
+    public class ProductsController : ApiBaseController
     {
         private readonly IGenericRepository<Product> _productRepo;
         private readonly IMapper _mapper;
