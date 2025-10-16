@@ -18,14 +18,10 @@ namespace Talabat.Controllers
     {
         private readonly IOrderService _orderService;
         private readonly IMapper _mapper;
-        private readonly UnitOfWork _unitOfWork;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public OrdersController(UnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
 
-        public OrdersController(IOrderService orderService, IMapper mapper , UnitOfWork unitOfWork)
+        public OrdersController(IOrderService orderService, IMapper mapper , IUnitOfWork unitOfWork)
         {
             _unitOfWork = unitOfWork;
             _orderService = orderService;
@@ -37,7 +33,7 @@ namespace Talabat.Controllers
         [Authorize]
         public async Task<ActionResult> CreateOrder(OrderDto orderDto)
         {
-            var ShippingAddress = _mapper.Map<AddressDto,Address>(orderDto.ShippingAddress);
+            var ShippingAddress = _mapper.Map<AddressDto,Address>(orderDto.shipToAddress);
             var Email = User.FindFirstValue(ClaimTypes.Email);
            var order = await  _orderService.CreateOrderAsync(Email, orderDto.BasketId , orderDto.DeliveryMethodId ,ShippingAddress);
 
@@ -45,38 +41,38 @@ namespace Talabat.Controllers
 
             else return Ok(order);                
         }
-        [ProducesResponseType(typeof(IReadOnlyList<OrderDto>), StatusCodes.Status200OK)] 
+        [ProducesResponseType(typeof(IReadOnlyList<OrderToReturnDto>), StatusCodes.Status200OK)] 
         [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
         [HttpGet]   
         [Authorize]
-        public async Task<ActionResult<IReadOnlyList<Order>>> GetOrdersForUser()
+        public async Task<ActionResult<IReadOnlyList<OrderToReturnDto>>> GetOrdersForUser()
         {
             var Email = User.FindFirstValue(ClaimTypes.Email);
             var orders = await _orderService.GetOrdersForSpecificUserAsync(Email);
             if(orders is null) return NotFound(new ApiResponse(404, "There is no order for this user"));
-            var MappedOrders = _mapper.Map<IReadOnlyList<Order>, IReadOnlyList<OrderDto>>(orders);
+            var MappedOrders = _mapper.Map<IReadOnlyList<Order>, IReadOnlyList<OrderToReturnDto>>(orders);
 
             return Ok(MappedOrders);
         }
-       [ProducesResponseType(typeof(OrderDto), StatusCodes.Status200OK)]
+       [ProducesResponseType(typeof(OrderToReturnDto), StatusCodes.Status200OK)]
        [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
-        [HttpGet("orderId")]
+        [HttpGet("{orderId}")]
         [Authorize]
-        public async Task<ActionResult<Order>> GetOrdersByIdForUser(int orderId)
+        public async Task<ActionResult<OrderToReturnDto>> GetOrdersByIdForUser(int orderId)
         {
             var Email = User.FindFirstValue(ClaimTypes.Email);
             var order = await _orderService.GetOrderByIdForSpecificUser(Email , orderId);
             if (order is null) return NotFound(new ApiResponse(404, "There is no order for this user"));
-            var MappedOrders = _mapper.Map<Order ,OrderDto>(order);
+            var MappedOrders = _mapper.Map<Order , OrderToReturnDto>(order);
 
             return Ok(MappedOrders);
         }
-        [HttpGet("DeliveryMethod")]
+        [HttpGet("DeliveryMethods")]
         //BaseURl/Api/Orders/DeliveryMethod
         public async Task<IReadOnlyList<DeliveryMethod>> GetDeliveryMethods()
         {
-            var DeliveryMethods = await _unitOfWork.Repository<DeliveryMethod>().GetAllAsync();
-            return DeliveryMethods;
+            var deliveryMethods = await _unitOfWork.Repository<DeliveryMethod>().GetAllAsync();
+            return deliveryMethods;
         }
         
 

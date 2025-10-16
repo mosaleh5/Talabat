@@ -9,6 +9,6 @@ namespace Talabat.DTOs
         [Required]
         public int DeliveryMethodId{ get; set; }
         [Required]
-        public AddressDto ShippingAddress { get; set; }
+        public AddressDto shipToAddress { get; set; }
     }
 }

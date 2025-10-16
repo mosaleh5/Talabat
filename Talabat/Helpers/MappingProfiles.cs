@@ -15,8 +15,8 @@ namespace Talabat.Helpers
                 .ForMember(dest => dest.ProductType , options =>options.MapFrom(src =>src.ProductType.Name))
                 .ForMember(dest => dest.PictureUrl , options =>options.MapFrom<ProductPictureUrlResolver>());
             CreateMap<core.Entities.Order_Aggregate.Address, AddressDto>().ReverseMap();
-            CreateMap<CustomerBasketDto, CustomerBasket>();
-            CreateMap<BasketItemDto, BasketItem>();
+            CreateMap<CustomerBasketDto, CustomerBasket>().ReverseMap();
+            CreateMap<BasketItemDto, BasketItem>().ReverseMap();
             CreateMap<OrderDto, Order>().ReverseMap();
             CreateMap<Order, OrderToReturnDto>()
                 .ForMember(d => d.DeliveryMethod ,O=>O.MapFrom(src=>src.DeliveryMethod.ShortName))

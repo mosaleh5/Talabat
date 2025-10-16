@@ -92,7 +92,7 @@ namespace Talabat.Controllers
         }
         [Authorize]
         [HttpPut("Address")]
-        public async Task<ActionResult<AddressDto>> UpdateUserAddress([FromForm]AddressDto address)
+        public async Task<ActionResult<AddressDto>> UpdateUserAddress(AddressDto address)
         {
             var user = await _userManager.FindUserWithAddressAsync(User);
             var mappedAddress = _mapper.Map<AddressDto, Address>(address);

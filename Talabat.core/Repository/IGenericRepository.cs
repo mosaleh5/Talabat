@@ -16,7 +16,7 @@ namespace Talabat.core.Repository
         #endregion
 
         Task<IReadOnlyList<T>> GetAllWithSpecAsync(ISpecification<T> Spec);
-        Task<T> GetByIdWithSpecAsync(ISpecification<T> Spec);
+        Task<T> GetEntityWithSpecAsync(ISpecification<T> Spec);
 
         Task<int> GetCountWithSpecAsync(ISpecification<T> Spec);
         Task AddAsync(T item);

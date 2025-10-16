@@ -12,13 +12,14 @@ namespace Talabat.core.Entities.Order_Aggregate
         {
             
         }
-        public Order(string buyerEmail, Address shippingAdress, DeliveryMethod deliveryMethod, ICollection<OrderItem> items, decimal subtotal)
+        public Order(string buyerEmail, Address shippingAdress, DeliveryMethod deliveryMethod, ICollection<OrderItem> items, decimal subtotal, string paymentIntentId)
         {
             BuyerEmail = buyerEmail;
             ShippingAdress = shippingAdress;
             DeliveryMethod = deliveryMethod;
             Items = items;
             Subtotal = subtotal;
+            PaymentIntentId = paymentIntentId;
         }
 
         public string BuyerEmail { get; set; }
@@ -33,7 +34,7 @@ namespace Talabat.core.Entities.Order_Aggregate
         {
             return Subtotal + DeliveryMethod.Cost;
         }
-        public string PaymentItentId { get; set; } = string.Empty;
+        public string PaymentIntentId { get; set; } = string.Empty;
  
 
     }

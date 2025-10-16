@@ -23,8 +23,7 @@ namespace Talabat
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
-            // Add services to the container.
+            builder.Configuration.AddAppConfigurations(builder.Environment);
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -32,10 +31,15 @@ namespace Talabat
             builder.Services.AddSwaggerGen();
             builder.Services.AddDbContext<StoreContext>(options =>
             {
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+                options.UseSqlServer(
+                builder.Configuration.GetConnectionString("DefaultConnection"),
+                   sqlOptions =>
+                   {
+                       sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
+                   }
+                );
+
             });
-            //builder.Services.AddScoped<IGenericRepository<Product>, GenericRepository<Product>>();  
-            //builder.Services.AddScoped<IGenericRepository<ProductBrands>, GenericRepository<ProductBrands>>();  
             builder.Services.AddDbContext<AppIdentityDbContext>(Options=>
             {
                 Options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection"));
@@ -47,7 +51,16 @@ namespace Talabat
             });
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.ApplicationServices();
-            builder.Services.AddIdentityServices(builder.Configuration); 
+            builder.Services.AddIdentityServices(builder.Configuration);
+            builder.Services.AddCors(Options=>
+            {
+                Options.AddPolicy("MyPolicy", options =>
+                {
+                    options.AllowAnyHeader();
+                    options.AllowAnyMethod();
+                    options.WithOrigins(builder.Configuration["FrontBaseUrl"]);
+                });
+            });
 
             var app = builder.Build();
             #region ubdate-Database 
@@ -86,14 +99,16 @@ namespace Talabat
             app.UseMiddleware<ExceptionMiddleWare>();
 
             // Configure the HTTP request pipeline.
+            app.UseMiddleware<ExceptionMiddleWare>();
+
             if (app.Environment.IsDevelopment())
             {
-                app.UseMiddleware<ExceptionMiddleWare>();
                 app.UseSwaggerMiddlewares();
             }
             app.UseStaticFiles();
             app.UseStatusCodePagesWithReExecute("/errors/{0}");
             app.UseHttpsRedirection();
+            app.UseCors("MyPolicy");
             app.UseAuthentication();
             app.UseAuthorization();
 

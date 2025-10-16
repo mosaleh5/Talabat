@@ -6,21 +6,15 @@ using Talabat.Helpers;
 using Talabat.Repository;
 using Talabat.Services;
 
-namespace Talabat.Extensions
+namespace Microsoft.Extensions.DependencyInjection
 {
     public static class ApplicationServicesExtension
     {
-        public static void ApplicationServices(this IServiceCollection Services) 
+        public static IServiceCollection ApplicationServices(this IServiceCollection Services)
         {
             Services.AddScoped<IBasketRepository, BasketRepository>();
-            ;
-
-            Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            // builder.Services.AddAutoMapper(M=> M.AddProfile(new MappingProfiles()));
-            Services.AddAutoMapper(typeof(MappingProfiles));
-            Services.AddAutoMapper(typeof(MappingIdentityProfiles));
-            Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-
+            Services.AddSingleton<IResponseCasheService, ResponseCacheService>();
+            Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));          
             Services.Configure<ApiBehaviorOptions>(options =>
             {
                 options.InvalidModelStateResponseFactory = (actionContext) =>
@@ -39,9 +33,19 @@ namespace Talabat.Extensions
                     return new BadRequestObjectResult(ValidationErrorResponse);
                 };
             });
-
-            Services.AddScoped<IUnitOfWork , UnitOfWork>();    
+            Services.AddScoped<IUnitOfWork, UnitOfWork>();
             Services.AddScoped<IOrderService, OrderService>();
+            Services.AddScoped<IPaymentService, PaymentService>();
+            Services.AddMapping();
+            return Services;
+
+        }
+        public static IServiceCollection AddMapping(this IServiceCollection Services)
+        {
+            Services.AddAutoMapper(typeof(MappingProfiles));
+            Services.AddAutoMapper(typeof(MappingIdentityProfiles));
+            Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+            return Services;
 
         }
     }
